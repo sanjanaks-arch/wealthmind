@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WealthMind AI — Smart Money Mentor</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#02060f;--bg2:#040c1a;--glass:rgba(4,18,42,0.65);--glass2:rgba(6,24,55,0.80);
+  --border:rgba(0,220,255,0.10);--border2:rgba(0,220,255,0.22);
+  --cyan:#00dcff;--cyan2:#00a8cc;--magenta:#ff2cf8;--mag2:#cc00c8;
+  --lime:#1affb2;--lime2:#00cc88;--gold:#ffcc00;--orange:#ff7a00;
+  --red:#ff3366;--blue:#4472ff;--t1:#e4f6ff;--t2:#7aaec7;--t3:#3a6580;
+  --r:18px;--rs:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(0,220,255,0.25);border-radius:4px;}
+body{background:var(--bg);color:var(--t1);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.7;}
+.mesh{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 50% at 80% 10%,rgba(0,220,255,0.12) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 60% at 10% 80%,rgba(255,44,248,0.10) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%,rgba(26,255,178,0.06) 0%,transparent 70%);}
+nav{position:sticky;top:0;z-index:200;background:rgba(2,6,15,0.85);backdrop-filter:blur(24px);border-bottom:1px solid var(--border2);box-shadow:0 0 40px rgba(0,220,255,0.05);}
+.nav-inner{max-width:1380px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;}
+.nav-brand{display:flex;align-items:center;gap:12px;}
+.logo-box{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--magenta));display:flex;align-items:center;justify-content:center;font-family:'Clash Display',sans-serif;font-weight:700;font-size:20px;color:#000;box-shadow:0 0 20px rgba(0,220,255,0.5);position:relative;}
+.logo-box::after{content:'';position:absolute;inset:-2px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),var(--magenta));z-index:-1;filter:blur(8px);opacity:0.5;}
+.brand-name{font-family:'Clash Display',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.5px;background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-sub{font-size:11px;color:var(--t3);letter-spacing:0.5px;text-transform:uppercase;}
+.ai-badge{display:flex;align-items:center;gap:6px;background:rgba(0,220,255,0.07);border:1px solid rgba(0,220,255,0.25);border-radius:20px;padding:5px 14px;font-size:11px;font-weight:600;letter-spacing:1px;color:var(--cyan);text-transform:uppercase;}
+.ai-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;box-shadow:0 0 6px var(--cyan);}50%{opacity:0.3;box-shadow:none;}}
+.nav-menu{display:flex;gap:4px;}
+.nav-btn{padding:8px 20px;border-radius:50px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:500;color:var(--t2);background:transparent;border:none;cursor:pointer;transition:all 0.2s;}
+.nav-btn:hover{color:var(--t1);background:rgba(0,220,255,0.07);}
+.nav-btn.active{color:var(--bg);font-weight:700;background:linear-gradient(135deg,var(--cyan),var(--lime));box-shadow:0 0 18px rgba(0,220,255,0.4);}
+.hero{max-width:1380px;margin:0 auto;padding:56px 32px 24px;display:flex;align-items:flex-start;justify-content:space-between;gap:32px;position:relative;z-index:1;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,44,248,0.08);border:1px solid rgba(255,44,248,0.25);border-radius:20px;padding:6px 16px;margin-bottom:18px;font-size:11px;font-weight:600;letter-spacing:1.2px;color:var(--magenta);text-transform:uppercase;}
+.hero-badge::before{content:'✦';font-size:10px;}
+.hero-h1{font-family:'Clash Display',sans-serif;font-weight:700;font-size:clamp(34px,4.5vw,58px);line-height:1.08;letter-spacing:-1.5px;margin-bottom:14px;}
+.hero-h1 .grd1{background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-h1 .grd2{background:linear-gradient(90deg,var(--magenta),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-p{color:var(--t2);font-size:16px;line-height:1.65;max-width:460px;margin-bottom:28px;}
+.pill-row{display:flex;gap:12px;flex-wrap:wrap;}
+.mini-pill{display:flex;align-items:center;gap:7px;background:var(--glass);border:1px solid var(--border2);border-radius:50px;padding:8px 18px;font-size:13px;font-weight:500;backdrop-filter:blur(12px);}
+.mini-pill .ic{font-size:15px;}
+.main{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:370px 1fr;gap:22px;padding:0 32px 80px;position:relative;z-index:1;}
+@media(max-width:950px){.main{grid-template-columns:1fr;}.hero{flex-direction:column;}}
+.card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--r);padding:24px;backdrop-filter:blur(18px);position:relative;overflow:hidden;transition:border-color 0.3s,box-shadow 0.3s;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity 0.3s;}
+.card:hover{border-color:rgba(0,220,255,0.3);box-shadow:0 0 30px rgba(0,220,255,0.07);}
+.card:hover::before{opacity:1;}
+.card-glow{position:absolute;width:200px;height:200px;border-radius:50%;filter:blur(60px);pointer-events:none;opacity:0.12;top:-60px;right:-60px;}
+.c-title{font-family:'Clash Display',sans-serif;font-weight:700;font-size:15px;letter-spacing:-0.2px;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.c-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.ic-c{background:rgba(0,220,255,0.12);border:1px solid rgba(0,220,255,0.2);}
+.ic-m{background:rgba(255,44,248,0.12);border:1px solid rgba(255,44,248,0.2);}
+.ic-g{background:rgba(26,255,178,0.10);border:1px solid rgba(26,255,178,0.2);}
+.ic-o{background:rgba(255,204,0,0.10);border:1px solid rgba(255,204,0,0.2);}
+.igroup{margin-bottom:15px;}
+.ilabel{font-size:11px;font-weight:600;letter-spacing:0.8px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.ilabel .ld{width:5px;height:5px;border-radius:50%;}
+.iwrap{position:relative;}
+.ipfx{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--t3);pointer-events:none;z-index:2;}
+.inp{width:100%;background:rgba(2,12,28,0.7);border:1px solid var(--border2);border-radius:var(--rs);padding:12px 14px 12px 34px;color:var(--t1);font-size:15px;font-family:'JetBrains Mono',monospace;font-weight:500;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,220,255,0.12),0 0 20px rgba(0,220,255,0.1);}
+.inp::placeholder{color:var(--t3);}
+.isel{width:100%;background:rgba(2,12,28,0.7);border:1px solid var(--border2);border-radius:var(--rs);padding:12px 38px 12px 14px;color:var(--t1);font-size:14px;font-family:'Outfit',sans-serif;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none;transition:border-color 0.2s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233a6580' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.isel:focus{border-color:var(--cyan);}
+.isel option{background:#040c1a;}
+.rrow{display:flex;align-items:center;gap:12px;}
+input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:4px;outline:none;background:linear-gradient(90deg,var(--cyan) 0%,var(--border) 0%);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--cyan);cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 10px var(--cyan);transition:transform 0.15s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2);}
+.rval{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--cyan);font-weight:600;min-width:36px;text-align:right;}
+.btn-main{width:100%;padding:15px;border-radius:var(--rs);border:none;cursor:pointer;font-family:'Clash Display',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.5px;margin-top:10px;background:linear-gradient(135deg,var(--cyan),var(--lime),var(--cyan));background-size:200% 100%;color:#000;transition:all 0.3s;position:relative;overflow:hidden;box-shadow:0 4px 20px rgba(0,220,255,0.3);}
+.btn-main::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);opacity:0;transition:opacity 0.2s;}
+.btn-main:hover{background-position:100% 0;transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,220,255,0.5);}
+.btn-main:hover::before{opacity:1;}
+.btn-main:active{transform:translateY(0);}
+.btn-main:disabled{opacity:0.55;cursor:not-allowed;transform:none;box-shadow:none;}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+.scard{background:rgba(2,12,28,0.6);border:1px solid var(--border);border-radius:var(--rs);padding:14px;text-align:center;transition:border-color 0.2s;}
+.scard:hover{border-color:var(--border2);}
+.slbl{font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:var(--t3);font-weight:600;margin-bottom:5px;}
+.sval{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:17px;background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sval.red{background:linear-gradient(90deg,var(--red),var(--magenta));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sval.gold{background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ssub{font-size:10px;color:var(--t3);margin-top:2px;}
+.pitem{margin-bottom:14px;}
+.phdr{display:flex;justify-content:space-between;margin-bottom:6px;}
+.pname{font-size:13px;font-weight:500;color:var(--t2);}
+.ppct{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--t3);}
+.pbar{height:6px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden;}
+.pfill{height:100%;border-radius:6px;transition:width 1s cubic-bezier(.4,0,.2,1);}
+.pfill.cyan{background:linear-gradient(90deg,var(--cyan),var(--lime));}
+.pfill.red{background:linear-gradient(90deg,var(--red),var(--magenta));}
+.pfill.gold{background:linear-gradient(90deg,var(--gold),var(--orange));}
+.page{display:none;}.page.active{display:block;}
+.empty-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px;text-align:center;}
+.empty-orb{width:90px;height:90px;border-radius:50%;margin:0 auto 20px;background:radial-gradient(circle,rgba(0,220,255,0.25),rgba(0,220,255,0.02));border:1px solid rgba(0,220,255,0.2);display:flex;align-items:center;justify-content:center;font-size:36px;animation:orbPulse 3s ease-in-out infinite;}
+@keyframes orbPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,220,255,0.2);}50%{box-shadow:0 0 0 20px rgba(0,220,255,0);}}
+.empty-wrap h3{font-family:'Clash Display',sans-serif;font-size:20px;margin-bottom:8px;color:var(--t1);}
+.empty-wrap p{font-size:14px;color:var(--t3);line-height:1.6;max-width:280px;}
+.health-card{margin-bottom:18px;}
+.gauge-row{display:flex;align-items:center;gap:24px;margin-bottom:22px;}
+.gauge-box{position:relative;width:130px;height:130px;flex-shrink:0;}
+.gauge-box svg{transform:rotate(-90deg);}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.g-num{font-family:'Clash Display',sans-serif;font-weight:700;font-size:34px;line-height:1;background:linear-gradient(135deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.g-lbl{font-size:11px;color:var(--t3);letter-spacing:0.5px;text-transform:uppercase;}
+.health-info .grade{font-family:'Clash Display',sans-serif;font-weight:700;font-size:22px;margin-bottom:6px;}
+.health-info .desc{font-size:13px;color:var(--t2);line-height:1.6;}
+.score-breakdown{margin-top:16px;}
+.sbk-title{font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--t3);margin-bottom:12px;font-weight:600;}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+@media(max-width:700px){.insight-grid{grid-template-columns:1fr;}}
+.ins-card{background:rgba(2,12,28,0.7);border:1px solid var(--border);border-radius:var(--rs);padding:18px;transition:border-color 0.2s,transform 0.2s;position:relative;overflow:hidden;}
+.ins-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.ins-card::after{content:'';position:absolute;inset:0;border-radius:var(--rs);background:radial-gradient(circle at 0% 0%,rgba(0,220,255,0.06),transparent 60%);pointer-events:none;}
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;}
+.tag.c{background:rgba(0,220,255,0.1);color:var(--cyan);border:1px solid rgba(0,220,255,0.25);}
+.tag.m{background:rgba(255,44,248,0.1);color:var(--magenta);border:1px solid rgba(255,44,248,0.25);}
+.tag.g{background:rgba(26,255,178,0.1);color:var(--lime);border:1px solid rgba(26,255,178,0.25);}
+.tag.o{background:rgba(255,204,0,0.1);color:var(--gold);border:1px solid rgba(255,204,0,0.25);}
+.tag.r{background:rgba(255,51,102,0.1);color:var(--red);border:1px solid rgba(255,51,102,0.25);}
+.ins-title{font-family:'Clash Display',sans-serif;font-weight:700;font-size:14px;margin-bottom:6px;}
+.ins-body{font-size:13px;color:var(--t2);line-height:1.55;}
+.ins-amt{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;margin-top:10px;background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.budget-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;border-radius:10px;background:rgba(2,12,28,0.4);border:1px solid var(--border);}
+.bcolor{width:4px;height:40px;border-radius:4px;flex-shrink:0;}
+.binfo{flex:1;}.bname{font-size:13px;font-weight:600;margin-bottom:2px;}
+.bsub{font-size:12px;color:var(--t3);}
+.bamt{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;}
+.donut-wrap{display:flex;align-items:center;gap:28px;}
+.alloc-list{flex:1;}
+.alloc-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.alloc-sq{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.alloc-name{font-size:13px;flex:1;color:var(--t2);}
+.alloc-pct{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--t1);font-weight:500;}
+.itbl{width:100%;border-collapse:collapse;}
+.itbl th{font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:var(--t3);font-weight:600;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+.itbl td{padding:13px 14px;font-size:13px;border-bottom:1px solid rgba(0,220,255,0.05);vertical-align:middle;}
+.itbl tr:last-child td{border-bottom:none;}
+.itbl tr:hover td{background:rgba(0,220,255,0.03);}
+.itbl tr{transition:background 0.15s;}
+.rbadge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.rl{background:rgba(26,255,178,0.1);color:var(--lime);border:1px solid rgba(26,255,178,0.25);}
+.rm{background:rgba(255,204,0,0.1);color:var(--gold);border:1px solid rgba(255,204,0,0.2);}
+.rh{background:rgba(255,51,102,0.1);color:var(--red);border:1px solid rgba(255,51,102,0.2);}
+.ret{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--lime);}
+.invest-amt{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.tname{font-weight:600;font-size:13px;}.ttype{font-size:11px;color:var(--t3);margin-top:2px;}
+.twhy{font-size:12px;color:var(--t3);max-width:180px;line-height:1.4;}
+.stock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+@media(max-width:700px){.stock-grid{grid-template-columns:1fr;}}
+.stk{background:rgba(2,12,28,0.7);border:1px solid var(--border);border-radius:var(--rs);padding:16px;transition:all 0.2s;}
+.stk:hover{border-color:rgba(0,220,255,0.3);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,220,255,0.08);}
+.stk-ticker{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--cyan);margin-bottom:4px;}
+.stk-name{font-weight:600;font-size:14px;margin-bottom:6px;}
+.stk-price-row{display:flex;align-items:baseline;gap:8px;}
+.stk-price{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;}
+.stk-chg{font-size:12px;font-weight:700;}
+.stk-up{color:var(--lime);}.stk-dn{color:var(--red);}
+.stk-why{font-size:12px;color:var(--t3);margin-top:8px;line-height:1.5;}
+.stk-risk{margin-top:10px;}
+.spark{display:block;width:100%;height:28px;margin-top:8px;}
+.goal-card{background:rgba(2,12,28,0.6);border:1px solid var(--border);border-radius:var(--rs);padding:16px;margin-bottom:12px;transition:border-color 0.2s;}
+.goal-card:hover{border-color:var(--border2);}
+.goal-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.goal-name{font-weight:700;font-size:14px;}
+.goal-sub{font-size:12px;color:var(--t3);margin-top:2px;}
+.goal-target{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600;background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;}
+.goal-pbar{height:6px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden;}
+.goal-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--magenta),var(--gold),var(--lime));transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.goal-pct-lbl{font-size:11px;color:var(--t3);margin-top:5px;}
+.chat-shell{background:var(--glass);border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;backdrop-filter:blur(18px);}
+.chat-hdr{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.chat-hdr-name{font-family:'Clash Display',sans-serif;font-weight:700;font-size:16px;}
+.chat-status{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--lime);}
+.chat-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--lime);animation:blink 1.5s ease-in-out infinite;}
+.chat-msgs{height:360px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;}
+.msg{max-width:85%;padding:13px 17px;border-radius:14px;font-size:14px;line-height:1.58;}
+.msg.ai{background:rgba(0,220,255,0.07);border:1px solid rgba(0,220,255,0.15);align-self:flex-start;border-bottom-left-radius:4px;}
+.msg.user{background:rgba(255,44,248,0.08);border:1px solid rgba(255,44,248,0.2);align-self:flex-end;border-bottom-right-radius:4px;}
+.msg-who{font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:5px;}
+.msg.ai .msg-who{color:var(--cyan);}
+.msg.user .msg-who{color:var(--magenta);text-align:right;}
+.chat-ft{display:flex;gap:10px;padding:16px 18px;border-top:1px solid var(--border);background:rgba(2,12,28,0.5);}
+.chat-inp{flex:1;background:rgba(2,12,28,0.8);border:1px solid var(--border2);border-radius:50px;padding:11px 20px;color:var(--t1);font-size:14px;font-family:'Outfit',sans-serif;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.chat-inp:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,220,255,0.1);}
+.chat-inp::placeholder{color:var(--t3);}
+.chat-go{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--cyan),var(--lime));color:#000;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;box-shadow:0 0 14px rgba(0,220,255,0.3);}
+.chat-go:hover{transform:scale(1.1);box-shadow:0 0 24px rgba(0,220,255,0.5);}
+.chat-go:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.ai-load{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--rs);background:rgba(0,220,255,0.05);border:1px solid rgba(0,220,255,0.15);font-size:14px;color:var(--t3);margin-bottom:16px;}
+.ai-load.gone{display:none;}
+.spin{width:18px;height:18px;border:2px solid rgba(0,220,255,0.15);border-top-color:var(--cyan);border-radius:50%;animation:sp 0.7s linear infinite;flex-shrink:0;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.div{display:flex;align-items:center;gap:10px;margin:18px 0;}
+.div::before,.div::after{content:'';flex:1;height:1px;background:var(--border);}
+.div span{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);white-space:nowrap;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.fu{animation:fadeUp 0.45s cubic-bezier(.4,0,.2,1) both;}
+.fu:nth-child(1){animation-delay:.04s;}.fu:nth-child(2){animation-delay:.09s;}
+.fu:nth-child(3){animation-delay:.14s;}.fu:nth-child(4){animation-delay:.19s;}
+.fu:nth-child(5){animation-delay:.24s;}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px;}
+.hstat{background:var(--glass);border:1px solid var(--border2);border-radius:12px;padding:12px 20px;backdrop-filter:blur(12px);text-align:center;}
+.hstat-val{font-family:'Clash Display',sans-serif;font-size:22px;font-weight:700;background:linear-gradient(90deg,var(--cyan),var(--lime));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hstat-lbl{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:0.6px;margin-top:2px;}
+.tbl-wrap{overflow-x:auto;}
+.tbl-wrap::-webkit-scrollbar{height:4px;}
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+<div class="mesh"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="logo-box">W</div>
+      <div><div class="brand-name">WealthMind</div><div class="brand-sub">AI Money Mentor</div></div>
+    </div>
+    <div class="nav-menu">
+      <button class="nav-btn active" onclick="showPage('dash',this)">📊 Dashboard</button>
+      <button class="nav-btn" onclick="showPage('invest',this)">📈 Investments</button>
+      <button class="nav-btn" onclick="showPage('goals',this)">🎯 Goals</button>
+      <button class="nav-btn" onclick="showPage('chat',this)">💬 AI Chat</button>
+    </div>
+  </div>
+</nav>
+<div class="hero">
+  <div>
+    <div class="hero-badge">Analyze Your Future Inevstment!!</div>
+    <h1 class="hero-h1">Your <span class="grd1">AI-Powered</span><br>Money <span class="grd2">Mentor</span></h1>
+    <p class="hero-p">Enter your financials and let WealthMind AI deliver a real-time health score, smart budget plans, SIP recommendations, and investment insights — personalised for you.</p>
+    <div class="pill-row">
+      <div class="mini-pill"><span class="ic">🧠</span> AI Analysis</div>
+      <div class="mini-pill"><span class="ic">🇮🇳</span>Indian Markets</div>
+      <div class="mini-pill"><span class="ic">⚡</span>Real-Time Score</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val" id="hScore">--</div><div class="hstat-lbl">Health Score</div></div>
+      <div class="hstat"><div class="hstat-val" id="hSurplus">₹--</div><div class="hstat-lbl">Monthly Surplus</div></div>
+      <div class="hstat"><div class="hstat-val" id="hInvest">₹--</div><div class="hstat-lbl">Invest/Month</div></div>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    <div class="card fu">
+      <div class="card-glow" style="background:var(--cyan);"></div>
+      <div class="c-title"><div class="c-icon ic-c">📋</div>Financial Profile</div>
+      <div class="igroup">
+        <div class="ilabel"><div class="ld" style="background:var(--lime)"></div>Monthly Income</div>
+        <div class="iwrap"><span class="ipfx">₹</span><input class="inp" id="income" type="number" placeholder="50000" oninput="liveCalc()"/></div>
+      </div>
+      <div class="igroup">
+        <div class="ilabel"><div class="ld" style="background:var(--red)"></div>Monthly Expenses</div>
+        <div class="iwrap"><span class="ipfx">₹</span><input class="inp" id="expenses" type="number" placeholder="35000" oninput="liveCalc()"/></div>
+      </div>
+      <div class="igroup">
+        <div class="ilabel"><div class="ld" style="background:var(--gold)"></div>Current Total Savings</div>
+        <div class="iwrap"><span class="ipfx">₹</span><input class="inp" id="savings" type="number" placeholder="80000" oninput="liveCalc()"/></div>
+      </div>
+      <div class="igroup">
+        <div class="ilabel">Age — <span id="ageDisplay" style="color:var(--cyan);font-weight:700">28 yrs</span></div>
+        <div class="rrow">
+          <input type="range" id="ageR" min="18" max="60" value="28" oninput="document.getElementById('ageDisplay').textContent=this.value+' yrs';liveCalc();updateRangeTrack(this)"/>
+          <span class="rval" id="ageVal">28</span>
+        </div>
+      </div>
+      <div class="igroup">
+        <div class="ilabel">Risk Appetite</div>
+        <select class="isel" id="riskSel">
+          <option value="conservative">🛡️ Conservative — Low Risk</option>
+          <option value="moderate" selected>⚖️ Moderate — Balanced</option>
+          <option value="aggressive">🚀 Aggressive — High Returns</option>
+        </select>
+      </div>
+      <div class="igroup">
+        <div class="ilabel">Primary Financial Goal</div>
+        <select class="isel" id="goalSel">
+          <option value="retirement">🏖️ Retirement Corpus</option>
+          <option value="home">🏠 Buy a Home</option>
+          <option value="education">🎓 Education Fund</option>
+          <option value="wealth" selected>💰 Wealth Building</option>
+          <option value="emergency">🆘 Emergency Fund</option>
+        </select>
+      </div>
+      <button class="btn-main" id="goBtn" onclick="runAnalysis()">⚡ Analyse My Finances</button>
+    </div>
+    <div class="card fu">
+      <div class="card-glow" style="background:var(--lime);"></div>
+      <div class="c-title"><div class="c-icon ic-g">⚙️</div>Live Calculations</div>
+      <div class="stat3">
+        <div class="scard"><div class="slbl">Surplus</div><div class="sval" id="lSurplus">₹—</div><div class="ssub">per month</div></div>
+        <div class="scard"><div class="slbl">Savings %</div><div class="sval gold" id="lSavePct">—%</div><div class="ssub">of income</div></div>
+        <div class="scard"><div class="slbl">Expense %</div><div class="sval red" id="lExpPct">—%</div><div class="ssub">of income</div></div>
+      </div>
+      <div class="pitem"><div class="phdr"><span class="pname">Expenses</span><span class="ppct" id="ep1">0%</span></div><div class="pbar"><div class="pfill red" id="expBar" style="width:0%"></div></div></div>
+      <div class="pitem"><div class="phdr"><span class="pname">Investable Surplus</span><span class="ppct" id="ip1">0%</span></div><div class="pbar"><div class="pfill cyan" id="invBar" style="width:0%"></div></div></div>
+      <div class="pitem"><div class="phdr"><span class="pname">Savings Buffer</span><span class="ppct" id="bp1">0 months</span></div><div class="pbar"><div class="pfill gold" id="bufBar" style="width:0%"></div></div></div>
+    </div>
+  </div>
+  <div id="rPanel">
+    <div class="page active" id="page-dash">
+      <div class="empty-wrap" id="dashEmpty">
+        <div class="empty-orb">🧠</div>
+        <h3>Ready to Analyse</h3>
+        <p>Fill in your income, expenses & savings on the left, then hit <strong style="color:var(--cyan)">Analyse</strong> to unlock your full financial picture.</p>
+      </div>
+      <div id="dashResults" style="display:none;">
+        <div class="card fu health-card">
+          <div class="card-glow" style="background:var(--lime);top:-40px;right:-40px;"></div>
+          <div class="c-title"><div class="c-icon ic-g">💚</div>Financial Health Score</div>
+          <div class="gauge-row">
+            <div class="gauge-box">
+              <svg width="130" height="130" viewBox="0 0 130 130">
+                <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(0,220,255,0.07)" stroke-width="10"/>
+                <circle id="gArc" cx="65" cy="65" r="54" fill="none" stroke="url(#gGrad)" stroke-width="10" stroke-dasharray="339.3" stroke-dashoffset="339.3" stroke-linecap="round" style="transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);transform-origin:65px 65px;transform:rotate(-90deg)"/>
+                <defs><linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#00dcff"/><stop offset="100%" stop-color="#1affb2"/></linearGradient></defs>
+              </svg>
+              <div class="gauge-center"><div class="g-num" id="gNum">—</div><div class="g-lbl">/ 100</div></div>
+            </div>
+            <div class="health-info">
+              <div class="grade" id="hGrade">—</div>
+              <div class="desc" id="hDesc">—</div>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;" id="scoreTags"></div>
+            </div>
+          </div>
+          <div class="score-breakdown"><div class="sbk-title">Score Breakdown</div><div id="sbkContent"></div></div>
+        </div>
+        <div class="ai-load gone" id="aiLoad"><div class="spin"></div>WealthMind AI is analysing your profile…</div>
+        <div class="insight-grid fu" id="insGrid" style="display:none;"></div>
+        <div class="card fu" id="budCard" style="margin-bottom:18px;display:none;">
+          <div class="c-title"><div class="c-icon ic-o">📋</div>Recommended Budget — 50/30/20 Rule</div>
+          <div id="budContent"></div>
+        </div>
+        <div class="card fu" id="donutCard" style="display:none;">
+          <div class="c-title"><div class="c-icon ic-c">🎯</div>Investment Allocation Breakdown</div>
+          <div class="donut-wrap"><svg width="130" height="130" viewBox="0 0 130 130" id="donutSvg"></svg><div class="alloc-list" id="allocList"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-invest">
+      <div class="empty-wrap" id="investEmpty"><div class="empty-orb">📈</div><h3>Run Analysis First</h3><p>Your personalised investment recommendations will appear here after analysis.</p></div>
+      <div id="investResults" style="display:none;">
+        <div class="card fu" style="margin-bottom:18px;">
+          <div class="c-title"><div class="c-icon ic-g">🌱</div>Recommended Investment Plan</div>
+          <div class="ai-load gone" id="aiInvLoad"><div class="spin"></div>Generating recommendations…</div>
+          <div class="tbl-wrap" id="invTbl"></div>
+        </div>
+        <div class="card fu">
+          <div class="c-title"><div class="c-icon ic-c">📡</div>Beginner-Friendly Stock Picks</div>
+          <div style="font-size:12px;color:var(--t3);margin-bottom:14px;">⚠️ For educational purposes only. Not financial advice. Always research before investing.</div>
+          <div class="stock-grid" id="stockG"></div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-goals">
+      <div class="empty-wrap" id="goalsEmpty"><div class="empty-orb">🎯</div><h3>Run Analysis First</h3><p>Your personalised goal roadmap will appear here after analysis.</p></div>
+      <div id="goalsResults" style="display:none;">
+        <div class="card fu" style="margin-bottom:18px;"><div class="c-title"><div class="c-icon ic-o">🎯</div>Your Goal Roadmap</div><div id="goalsList"></div></div>
+        <div class="card fu">
+          <div class="c-title"><div class="c-icon ic-c">🤖</div>AI Goal Strategy</div>
+          <div class="ai-load" id="goalAiLoad"><div class="spin"></div>Generating your strategy…</div>
+          <div id="goalAiText" style="font-size:14px;color:var(--t2);line-height:1.75;display:none;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="page-chat">
+      <div class="chat-shell">
+        <div class="chat-hdr">
+          <div style="font-size:28px;">🤖</div>
+          <div><div class="chat-hdr-name">WealthMind AI</div><div class="chat-status">Online — Ready to help</div></div>
+        </div>
+        <div class="chat-msgs" id="chatMsgs">
+          <div class="msg ai"><div class="msg-who">WealthMind AI</div>👋 Hi! I'm your AI-powered money mentor. Ask me anything about SIPs, mutual funds, budgeting, tax saving, stocks, or financial planning. I'm here to help! 💰</div>
+        </div>
+        <div class="chat-ft">
+          <input class="chat-inp" id="chatInp" placeholder="Ask anything — budgeting, SIP, stocks, tax…" onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button class="chat-go" id="chatBtn" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  const c=document.getElementById('bgCanvas');const ctx=c.getContext('2d');let W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  class P{constructor(){this.reset();}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.r=Math.random()*2+0.5;this.vx=(Math.random()-0.5)*0.3;this.vy=(Math.random()-0.5)*0.3;const cols=['#00dcff','#1affb2','#ff2cf8','#ffcc00'];this.col=cols[Math.floor(Math.random()*cols.length)];this.life=Math.random()*200+100;this.age=0;}tick(){this.x+=this.vx;this.y+=this.vy;this.age++;if(this.age>this.life||this.x<0||this.x>W||this.y<0||this.y>H)this.reset();}draw(){const a=Math.sin((this.age/this.life)*Math.PI)*0.6;ctx.save();ctx.globalAlpha=a;ctx.shadowBlur=12;ctx.shadowColor=this.col;ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=this.col;ctx.fill();ctx.restore();}}
+  for(let i=0;i<120;i++)pts.push(new P());
+  function loop(){ctx.clearRect(0,0,W,H);for(let i=0;i<pts.length;i++){for(let j=i+1;j<pts.length;j++){const d=Math.hypot(pts[i].x-pts[j].x,pts[i].y-pts[j].y);if(d<100){ctx.save();ctx.globalAlpha=(1-d/100)*0.08;ctx.strokeStyle='#00dcff';ctx.lineWidth=0.5;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();ctx.restore();}}}pts.forEach(p=>{p.tick();p.draw();});requestAnimationFrame(loop);}
+  loop();
+})();
+function updateRangeTrack(el){const pct=((el.value-el.min)/(el.max-el.min))*100;el.style.background=`linear-gradient(90deg,var(--cyan) ${pct}%,rgba(0,220,255,0.1) ${pct}%)`;if(el.id==='ageR')document.getElementById('ageVal').textContent=el.value;}
+updateRangeTrack(document.getElementById('ageR'));
+function showPage(name,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('page-'+name).classList.add('active');btn.classList.add('active');}
+const fmt=n=>Number(n).toLocaleString('en-IN');
+function liveCalc(){
+  const inc=parseFloat(document.getElementById('income').value)||0;
+  const exp=parseFloat(document.getElementById('expenses').value)||0;
+  const sav=parseFloat(document.getElementById('savings').value)||0;
+  const sur=inc-exp;
+  const savPct=inc?((sur/inc)*100).toFixed(1):0;
+  const expPct=inc?((exp/inc)*100).toFixed(1):0;
+  const months=exp?Math.round((sav/exp)*10)/10:0;
+  document.getElementById('lSurplus').textContent=sur>=0?'₹'+fmt(sur):'-₹'+fmt(Math.abs(sur));
+  document.getElementById('lSavePct').textContent=savPct+'%';
+  document.getElementById('lExpPct').textContent=expPct+'%';
+  const eW=Math.min(parseFloat(expPct),100);
+  const iW=Math.max(Math.min(parseFloat(savPct),100),0);
+  const bW=Math.min((months/6)*100,100);
+  document.getElementById('expBar').style.width=eW+'%';
+  document.getElementById('invBar').style.width=iW+'%';
+  document.getElementById('bufBar').style.width=bW+'%';
+  document.getElementById('ep1').textContent=expPct+'%';
+  document.getElementById('ip1').textContent=savPct+'%';
+  document.getElementById('bp1').textContent=months+' months';
+  document.getElementById('hSurplus').textContent='₹'+fmt(Math.max(sur,0));
+  document.getElementById('hInvest').textContent='₹'+fmt(Math.max(Math.round(sur*0.6),0));
+}
+function calcScore(inc,exp,sav){if(!inc)return 0;let s=0;const sur=((inc-exp)/inc)*100;if(sur>=30)s+=40;else if(sur>=20)s+=32;else if(sur>=10)s+=22;else if(sur>=0)s+=12;const mo=sav/(exp||1);if(mo>=6)s+=30;else if(mo>=3)s+=22;else if(mo>=1)s+=12;else s+=4;const eR=(exp/inc)*100;if(eR<=50)s+=30;else if(eR<=65)s+=22;else if(eR<=80)s+=14;else s+=6;return Math.min(s,100);}
+function gradeScore(s){if(s>=85)return{g:'Excellent 🏆',c:'#1affb2',d:'Outstanding finances! You\'re on a strong wealth-building trajectory. Keep investing consistently.'};if(s>=70)return{g:'Good 👍',c:'#00dcff',d:'Solid foundation. A few optimisations could accelerate your wealth significantly.'};if(s>=55)return{g:'Average ⚖️',c:'#ffcc00',d:'Decent start, but room to grow. Focus on cutting discretionary spending and increasing SIPs.'};if(s>=40)return{g:'Needs Work ⚠️',c:'#ff7a00',d:'Financial stress is building. Prioritise an emergency fund and reduce high-interest debt.'};return{g:'Critical 🚨',c:'#ff3366',d:'Immediate action needed. Cut non-essential costs and build a 1-month emergency buffer first.'};}
+function scoreTags(inc,exp,sav){const sur=((inc-exp)/inc)*100;const mo=sav/(exp||1);const tags=[];if(sur>=20)tags.push({t:'✅ Good Surplus',c:'c'});else tags.push({t:'⚠️ Low Surplus',c:'r'});if(mo>=3)tags.push({t:'✅ '+mo.toFixed(1)+'mo Buffer',c:'g'});else tags.push({t:'⚠️ No Buffer',c:'r'});if((exp/inc)*100<=60)tags.push({t:'✅ Low Expenses',c:'g'});else tags.push({t:'⚠️ High Expenses',c:'o'});return tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('');}
+function animCount(el,target){let cur=0;const step=target/40;const iv=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=Math.round(cur);if(cur>=target)clearInterval(iv);},20);}
+function animGauge(score){const circ=339.3;const off=circ-(circ*score/100);document.getElementById('gArc').style.strokeDashoffset=off;const g=gradeScore(score);document.getElementById('gNum').style.color=g.c;document.getElementById('gNum').style.textShadow=`0 0 20px ${g.c}60`;animCount(document.getElementById('gNum'),score);document.getElementById('hGrade').textContent=g.g;document.getElementById('hGrade').style.color=g.c;document.getElementById('hDesc').textContent=g.d;document.getElementById('hScore').textContent=score;document.getElementById('hScore').style.webkitTextFillColor=g.c;}
+function buildBreakdown(inc,exp,sav){const sur=Math.max(Math.round(((inc-exp)/inc)*100),0);const mo=sav/(exp||1);const buF=Math.min((mo/6)*100,100);const eR=Math.round((exp/inc)*100);return `<div class="pitem"><div class="phdr"><span class="pname">Surplus Ratio</span><span class="ppct">${sur}% of income</span></div><div class="pbar"><div class="pfill cyan" style="width:${sur}%"></div></div></div><div class="pitem"><div class="phdr"><span class="pname">Emergency Buffer</span><span class="ppct">${mo.toFixed(1)} months</span></div><div class="pbar"><div class="pfill gold" style="width:${buF}%"></div></div></div><div class="pitem"><div class="phdr"><span class="pname">Expense Control</span><span class="ppct">${eR}% of income spent</span></div><div class="pbar"><div class="pfill red" style="width:${eR}%"></div></div></div>`;}
+function buildInsights(inc,exp,sav){const sur=inc-exp;const inv=Math.max(Math.round(sur*0.6),0);const savR=inc?Math.round((sur/inc)*100):0;const mo=exp?Math.round((sav/exp)*10)/10:0;return [{tag:'c',tagT:'Monthly Surplus',title:'Investable Amount',body:`You have <strong style="color:var(--cyan)">₹${fmt(sur)}</strong>/month after expenses. Recommended SIP: <strong>₹${fmt(inv)}/month</strong> (60% of surplus).`,amt:'₹'+fmt(inv)+'/mo'},{tag:savR>=20?'g':savR>=10?'o':'r',tagT:'Savings Rate',title:savR+'% Savings Rate',body:savR>=20?'🎉 Above the 20% golden benchmark! Consider increasing equity exposure.':savR>=10?`⚠️ Decent, but 20% is the target. Reduce spending by ₹${fmt(Math.round(inc*0.1-sur))} to hit benchmark.`:'🚨 Below 5%! Pause all non-essential subscriptions immediately.',amt:null},{tag:'c',tagT:'Emergency Fund',title:`${mo} Months Buffer`,body:mo>=6?'✅ Perfect! 6-month cushion secured. Focus 100% on wealth-building investments.':mo>=3?`⚠️ Have ${mo} months. Target ₹${fmt(exp*6)} (6 months expenses).`:'🚨 Build ₹'+fmt(exp*3)+' emergency fund immediately in a liquid fund.',amt:null},{tag:'o',tagT:'Tax Optimisation',title:'Save ₹46,800 in Tax',body:'Invest ₹1.5L/year in ELSS, PPF, or NPS to claim Section 80C deduction. ₹12,500/month = tax shield + wealth builder!',amt:'₹46,800 saved/yr'}];}
+function buildBudget(inc){const items=[{n:'Needs (Housing, Food, EMI, Utilities)',amt:Math.round(inc*0.5),pct:50,c:'#4472ff'},{n:'Wants (Entertainment, Dining, Shopping)',amt:Math.round(inc*0.3),pct:30,c:'#ffcc00'},{n:'Savings & Investments (SIP, FD, PPF)',amt:Math.round(inc*0.2),pct:20,c:'#1affb2'}];return items.map(i=>`<div class="budget-row"><div class="bcolor" style="background:${i.c};box-shadow:0 0 10px ${i.c}60"></div><div class="binfo"><div class="bname">${i.n}</div><div class="bsub">${i.pct}% of income · ₹${fmt(i.amt)}/month</div></div><div class="bamt" style="color:${i.c}">₹${fmt(i.amt)}</div></div><div class="pitem"><div class="pbar"><div class="pfill" style="width:${i.pct}%;background:${i.c};box-shadow:0 0 8px ${i.c}60"></div></div></div>`).join('');}
+function buildDonut(allocs){const cx=65,cy=65,r=52,sw=14,circ=2*Math.PI*r;let offset=0,paths='',legend='';allocs.forEach(a=>{const len=(a.pct/100)*circ;paths+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${a.c}" stroke-width="${sw}" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" stroke-linecap="butt" style="transform-origin:${cx}px ${cy}px;transform:rotate(-90deg);filter:drop-shadow(0 0 6px ${a.c}60)"/>`;offset+=len;legend+=`<div class="alloc-row"><div class="alloc-sq" style="background:${a.c};box-shadow:0 0 8px ${a.c}70"></div><span class="alloc-name">${a.lbl}</span><span class="alloc-pct">${a.pct}%</span></div>`;});document.getElementById('donutSvg').innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(0,220,255,0.06)" stroke-width="${sw}"/>${paths}`;document.getElementById('allocList').innerHTML=legend;}
+function buildInvTable(risk,inv){const D={conservative:[{n:'Liquid Mutual Fund',type:'Debt Fund',ret:'6–7%',risk:'Low',amt:Math.round(inv*.4),why:'Safe for emergency parking. Better than FD, instant withdrawal.'},{n:'PPF (Public Provident Fund)',type:'Govt Scheme',ret:'7.1%',risk:'Low',amt:Math.round(inv*.35),why:'Tax-free guaranteed returns. Best 15-year wealth builder.'},{n:'ELSS Tax Saver SIP',type:'Equity Fund',ret:'10–12%',risk:'Medium',amt:Math.round(inv*.25),why:'Tax saving under 80C + equity upside. 3yr lock-in only.'}],moderate:[{n:'Nifty 50 Index Fund SIP',type:'Index Fund',ret:'12–14%',risk:'Medium',amt:Math.round(inv*.35),why:'Low-cost broad market exposure. Best for beginners.'},{n:'Flexi Cap Mutual Fund',type:'Equity Fund',ret:'13–16%',risk:'Medium',amt:Math.round(inv*.28),why:'Active management across market caps. Strong track record.'},{n:'Debt / Hybrid Fund',type:'Balanced',ret:'7–9%',risk:'Low',amt:Math.round(inv*.22),why:'Stabilises portfolio. Cushions equity volatility.'},{n:'Gold ETF / Sovereign Bond',type:'Commodity',ret:'8–10%',risk:'Low',amt:Math.round(inv*.15),why:'Inflation hedge. Negative correlation to equity.'}],aggressive:[{n:'Small Cap Fund SIP',type:'Equity Fund',ret:'18–22%',risk:'High',amt:Math.round(inv*.30),why:'Maximum growth potential over 7+ years.'},{n:'Mid Cap Fund SIP',type:'Equity Fund',ret:'15–18%',risk:'High',amt:Math.round(inv*.25),why:'Growth stage companies with high upside potential.'},{n:'Nifty 50 Index Fund',type:'Index Fund',ret:'12–14%',risk:'Medium',amt:Math.round(inv*.20),why:'Stable anchor of the portfolio.'},{n:'International / US Fund',type:'Global Equity',ret:'10–15%',risk:'Medium',amt:Math.round(inv*.15),why:'Geographic diversification + USD exposure.'},{n:'Direct Equity',type:'Stocks',ret:'Variable',risk:'High',amt:Math.round(inv*.10),why:'High conviction picks. Research well before buying.'}]};const rows=(D[risk]||D.moderate).map(d=>`<tr><td><div class="tname">${d.n}</div><div class="ttype">${d.type}</div></td><td class="ret">${d.ret}</td><td><span class="rbadge ${d.risk==='Low'?'rl':d.risk==='High'?'rh':'rm'}">${d.risk}</span></td><td><span class="invest-amt">₹${fmt(d.amt)}/mo</span></td><td class="twhy">${d.why}</td></tr>`).join('');return `<table class="itbl"><thead><tr><th>Instrument</th><th>Return</th><th>Risk</th><th>Monthly SIP</th><th>Why</th></tr></thead><tbody>${rows}</tbody></table>`;}
+function buildStocks(risk){const S={conservative:[{t:'HDFCBANK',n:'HDFC Bank',p:'₹1,642',ch:'+0.82%',up:true,why:'India\'s most trusted private bank. Consistent dividends, ultra stable.',r:'Low'},{t:'TCS',n:'Tata Consultancy',p:'₹3,890',ch:'+1.10%',up:true,why:'Global IT leader. Recession-resistant with strong cash flows.',r:'Low'},{t:'ITC',n:'ITC Limited',p:'₹456',ch:'+0.35%',up:true,why:'High dividend yield + FMCG diversification. Classic defensive pick.',r:'Low'}],moderate:[{t:'RELIANCE',n:'Reliance Industries',p:'₹2,940',ch:'+1.28%',up:true,why:'Conglomerate: energy + retail + Jio. India\'s growth story in one stock.',r:'Medium'},{t:'INFY',n:'Infosys',p:'₹1,820',ch:'+0.65%',up:true,why:'Global IT major with strong earnings growth and buyback history.',r:'Medium'},{t:'LTIM',n:'LTIMindtree',p:'₹5,260',ch:'+2.14%',up:true,why:'Fast-growing IT mid-cap. Merger synergies unlocking value.',r:'Medium'}],aggressive:[{t:'ZOMATO',n:'Zomato',p:'₹218',ch:'+3.42%',up:true,why:'India\'s dominant food-tech platform. Rapid revenue + user growth.',r:'High'},{t:'DIXON',n:'Dixon Technologies',p:'₹14,250',ch:'+4.20%',up:true,why:'Electronics mfg boom. PLI scheme biggest beneficiary.',r:'High'},{t:'TATAPOWER',n:'Tata Power',p:'₹390',ch:'-0.52%',up:false,why:'Green energy transition play. Massive renewable pipeline.',r:'High'}]};return (S[risk]||S.moderate).map(s=>{const pts=[28,24,26,22,27,25,29,s.up?32:20,s.up?34:18,s.up?36:16];const minP=Math.min(...pts),maxP=Math.max(...pts);const sparkPts=pts.map((v,i)=>{const x=(i/(pts.length-1))*100;const y=100-((v-minP)/(maxP-minP))*100;return `${x},${y}`;}).join(' ');return `<div class="stk fu"><div class="stk-ticker">${s.t}</div><div class="stk-name">${s.n}</div><div class="stk-price-row"><div class="stk-price">${s.p}</div><div class="stk-chg ${s.up?'stk-up':'stk-dn'}">${s.up?'▲':'▼'} ${s.ch}</div></div><svg class="spark" viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="sg${s.t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${s.up?'#1affb2':'#ff3366'}" stop-opacity="0.3"/><stop offset="100%" stop-color="${s.up?'#1affb2':'#ff3366'}" stop-opacity="0"/></linearGradient></defs><polyline points="${sparkPts}" fill="none" stroke="${s.up?'#1affb2':'#ff3366'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="drop-shadow(0 0 4px ${s.up?'#1affb2':'#ff3366'})"/></svg><div class="stk-why">${s.why}</div><div class="stk-risk"><span class="rbadge ${s.r==='Low'?'rl':s.r==='High'?'rh':'rm'}">${s.r} Risk</span></div></div>`;}).join('');}
+function buildGoals(inc,exp,sav,goalType){const sur=Math.max(inc-exp,0);const inv=Math.round(sur*0.6);const G={retirement:[{n:'🏖️ Retirement Corpus',tgt:'₹2 Crore',mo:inv,yrs:25,pct:Math.min(Math.round((sav/2000000)*100),100)},{n:'🛡️ Emergency Fund (6 months)',tgt:'₹'+fmt(exp*6),mo:Math.round(inv*.15),yrs:2,pct:Math.min(Math.round((sav/(exp*6))*100),100)}],home:[{n:'🏠 Home Down Payment',tgt:'₹20 Lakh',mo:inv,yrs:5,pct:Math.min(Math.round((sav/2000000)*100),100)},{n:'🛡️ Emergency Fund',tgt:'₹'+fmt(exp*3),mo:Math.round(inv*.2),yrs:1,pct:Math.min(Math.round((sav/(exp*3))*100),100)}],education:[{n:'🎓 Education Fund',tgt:'₹10 Lakh',mo:inv,yrs:7,pct:Math.min(Math.round((sav/1000000)*100),100)},{n:'📚 Skill Courses',tgt:'₹50,000',mo:Math.round(inv*.08),yrs:1,pct:Math.min(Math.round((sav/50000)*100),100)}],wealth:[{n:'💰 Wealth Portfolio',tgt:'₹50 Lakh',mo:inv,yrs:10,pct:Math.min(Math.round((sav/5000000)*100),100)},{n:'🏡 Real Estate Fund',tgt:'₹15 Lakh',mo:Math.round(inv*.3),yrs:6,pct:Math.min(Math.round((sav/1500000)*100),100)},{n:'🛡️ Emergency Buffer',tgt:'₹'+fmt(exp*6),mo:Math.round(inv*.1),yrs:2,pct:Math.min(Math.round((sav/(exp*6))*100),100)}],emergency:[{n:'🆘 Emergency Fund (6mo)',tgt:'₹'+fmt(exp*6),mo:Math.round(inv*.5),yrs:1,pct:Math.min(Math.round((sav/(exp*6))*100),100)},{n:'💊 Health Insurance Cover',tgt:'₹5 Lakh cover',mo:1500,yrs:0.5,pct:30}]};return (G[goalType]||G.wealth).map(g=>`<div class="goal-card"><div class="goal-hdr"><div><div class="goal-name">${g.n}</div><div class="goal-sub">~${g.yrs} yrs · ₹${fmt(g.mo)}/month contribution</div></div><div class="goal-target">${g.tgt}</div></div><div class="goal-pbar"><div class="goal-fill" style="width:${g.pct}%"></div></div><div class="goal-pct-lbl">${g.pct}% achieved based on current savings</div></div>`).join('');}
+async function runAnalysis(){
+  const inc=parseFloat(document.getElementById('income').value);
+  const exp=parseFloat(document.getElementById('expenses').value);
+  const sav=parseFloat(document.getElementById('savings').value)||0;
+  if(!inc||!exp){alert('Please enter income and expenses!');return;}
+  const risk=document.getElementById('riskSel').value;
+  const goalType=document.getElementById('goalSel').value;
+  const age=document.getElementById('ageR').value;
+  const sur=inc-exp;const inv=Math.max(Math.round(sur*0.6),0);
+  const btn=document.getElementById('goBtn');btn.disabled=true;btn.textContent='⏳ Analysing…';
+  document.getElementById('dashEmpty').style.display='none';
+  document.getElementById('dashResults').style.display='block';
+  document.getElementById('insGrid').style.display='none';
+  document.getElementById('budCard').style.display='none';
+  document.getElementById('donutCard').style.display='none';
+  const score=calcScore(inc,exp,sav);animGauge(score);
+  document.getElementById('scoreTags').innerHTML=scoreTags(inc,exp,sav);
+  document.getElementById('sbkContent').innerHTML=buildBreakdown(inc,exp,sav);
+  document.getElementById('budContent').innerHTML=buildBudget(inc);
+  document.getElementById('budCard').style.display='block';
+  const allocs=risk==='conservative'?[{lbl:'Liquid/Debt Funds',pct:40,c:'#4472ff'},{lbl:'PPF / Govt Schemes',pct:35,c:'#ffcc00'},{lbl:'ELSS Equity',pct:25,c:'#1affb2'}]:risk==='aggressive'?[{lbl:'Small & Mid Cap',pct:55,c:'#ff3366'},{lbl:'Large Cap Index',pct:25,c:'#1affb2'},{lbl:'International',pct:15,c:'#4472ff'},{lbl:'Gold ETF',pct:5,c:'#ffcc00'}]:[{lbl:'Equity Funds',pct:50,c:'#1affb2'},{lbl:'Debt & Hybrid',pct:25,c:'#4472ff'},{lbl:'Gold ETF',pct:15,c:'#ffcc00'},{lbl:'International',pct:10,c:'#ff2cf8'}];
+  buildDonut(allocs);document.getElementById('donutCard').style.display='block';
+  const ins=buildInsights(inc,exp,sav);
+  document.getElementById('insGrid').style.display='grid';
+  document.getElementById('insGrid').innerHTML=ins.map(i=>`<div class="ins-card fu"><span class="tag ${i.tag}">${i.tagT}</span><div class="ins-title">${i.title}</div><div class="ins-body">${i.body}</div>${i.amt?`<div class="ins-amt">${i.amt}</div>`:''}</div>`).join('');
+  document.getElementById('investEmpty').style.display='none';
+  document.getElementById('investResults').style.display='block';
+  document.getElementById('invTbl').innerHTML=buildInvTable(risk,inv);
+  document.getElementById('stockG').innerHTML=buildStocks(risk);
+  document.getElementById('goalsEmpty').style.display='none';
+  document.getElementById('goalsResults').style.display='block';
+  document.getElementById('goalsList').innerHTML=buildGoals(inc,exp,sav,goalType);
+  document.getElementById('goalAiLoad').style.display='flex';
+  document.getElementById('goalAiText').style.display='none';
+  btn.disabled=false;btn.textContent='⚡ Re-Analyse';
+  fetchGoalAI(inc,exp,sav,inv,goalType,risk,age,score);
+}
+async function fetchGoalAI(inc,exp,sav,inv,goal,risk,age,score){
+  const prompt=`You are WealthMind AI, an expert Indian personal finance advisor.\nUser: Income ₹${fmt(inc)}, Expenses ₹${fmt(exp)}, Savings ₹${fmt(sav)}, Investable ₹${fmt(inv)}/mo, Age ${age}, Risk ${risk}, Goal ${goal}, Health Score ${score}/100.\nProvide 4 numbered actionable tips for their goal. Use Indian instruments (SIP, ELSS, PPF, NPS). 2 sentences each. Under 200 words.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const d=await res.json();const txt=d.content?.[0]?.text||'Unable to generate advice right now.';
+    document.getElementById('goalAiLoad').style.display='none';
+    document.getElementById('goalAiText').style.display='block';
+    document.getElementById('goalAiText').innerHTML=txt.replace(/\n/g,'<br>');
+  }catch(e){
+    document.getElementById('goalAiLoad').style.display='none';
+    document.getElementById('goalAiText').style.display='block';
+    document.getElementById('goalAiText').innerHTML=`<span style="color:var(--t3)">AI advice unavailable. Please check your internet and try again.</span>`;
+  }
+}
+let chatHist=[{role:'assistant',content:"👋 Hi! I'm your AI-powered money mentor. Ask me anything about SIPs, mutual funds, budgeting, tax saving, stocks, or financial planning. I'm here to help! 💰"}];
+async function sendChat(){
+  const inp=document.getElementById('chatInp');const msg=inp.value.trim();if(!msg)return;
+  inp.value='';addChatMsg('user',msg);document.getElementById('chatBtn').disabled=true;
+  const thinking=addChatMsg('ai','<span style="color:var(--t3)">Thinking…</span>');
+  const inc=parseFloat(document.getElementById('income').value)||0;
+  const exp=parseFloat(document.getElementById('expenses').value)||0;
+  const sav=parseFloat(document.getElementById('savings').value)||0;
+  const sys=`You are WealthMind AI, a friendly expert Indian personal finance mentor.${inc?` User: Income ₹${fmt(inc)}/mo, Expenses ₹${fmt(exp)}/mo, Savings ₹${fmt(sav)}.`:''} Specialise in SIP, mutual funds, PPF, NPS, ELSS, FD, NSE/BSE stocks, tax (80C/80D). Be concise (under 150 words), friendly, actionable. Use ₹ for rupees.`;
+  chatHist.push({role:'user',content:msg});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:chatHist.slice(-12).map(m=>({role:m.role,content:m.content}))})});
+    const d=await res.json();const reply=d.content?.[0]?.text||'Sorry, I couldn\'t process that.';
+    thinking.innerHTML=`<div class="msg-who">WealthMind AI</div>${reply.replace(/\n/g,'<br>')}`;
+    chatHist.push({role:'assistant',content:reply});
+  }catch(e){thinking.innerHTML=`<div class="msg-who">WealthMind AI</div><span style="color:var(--t3)">Connection error. Please try again.</span>`;}
+  document.getElementById('chatBtn').disabled=false;
+  const msgs=document.getElementById('chatMsgs');msgs.scrollTop=msgs.scrollHeight;
+}
+function addChatMsg(role,html){const wrap=document.getElementById('chatMsgs');const el=document.createElement('div');el.className='msg '+role;el.innerHTML=`<div class="msg-who">${role==='ai'?'WealthMind AI':'You'}</div>${html}`;wrap.appendChild(el);wrap.scrollTop=wrap.scrollHeight;return el;}
+liveCalc();
+</script>
+</body>
+</html>
